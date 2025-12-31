@@ -6,19 +6,20 @@ namespace BlackCat\Jobs\Tests\Integration;
 use BlackCat\Core\Database;
 use BlackCat\Database\Packages\SystemJobs\SystemJobsModule;
 use BlackCat\Jobs\SystemJobsQueue;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunClassInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Requires a real DB (MySQL/Postgres); skipped unless DB_DSN is provided.
- *
- * @runInSeparateProcess
- * @preserveGlobalState disabled
+ * Requires a real DB (MySQL/Postgres); fails if a DB is not reachable.
  */
+#[RunClassInSeparateProcess]
+#[PreserveGlobalState(false)]
 final class SystemJobsQueueIntegrationTest extends TestCase
 {
     public function testEnqueueClaimDone(): void
     {
-        $db = $this->initDbOrSkip();
+        $db = $this->initDbOrFail();
         $dialect = $db->dialect();
 
         (new SystemJobsModule())->install($db, $dialect);
@@ -35,11 +36,11 @@ final class SystemJobsQueueIntegrationTest extends TestCase
         $q->markDone((int)($job['id'] ?? 0));
     }
 
-    private function initDbOrSkip(): Database
+    private function initDbOrFail(): Database
     {
         $dsn = (string)(getenv('DB_DSN') ?: '');
         if ($dsn === '') {
-            self::markTestSkipped('Set DB_DSN to run integration tests.');
+            self::fail('Integration tests require a real DB. Set DB_DSN/DB_USER/DB_PASSWORD (use a disposable test database).');
         }
 
         Database::init([
@@ -68,4 +69,3 @@ final class SystemJobsQueueIntegrationTest extends TestCase
         }
     }
 }
-

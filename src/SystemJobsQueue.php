@@ -77,9 +77,9 @@ final class SystemJobsQueue
                 ->setPage(1);
 
             // scheduled_at is NULL (immediate) OR <= now
-            $crit->whereRaw('(scheduled_at IS NULL OR scheduled_at <= :now)', ['now' => $nowSql]);
+            $crit->whereRaw('(scheduled_at IS NULL OR scheduled_at <= :now_sched)', ['now_sched' => $nowSql]);
             // lock expired OR empty
-            $crit->whereRaw('(locked_until IS NULL OR locked_until <= :now)', ['now' => $nowSql]);
+            $crit->whereRaw('(locked_until IS NULL OR locked_until <= :now_lock)', ['now_lock' => $nowSql]);
 
             $page = $this->jobs->paginate($crit);
             $items = is_array($page['items'] ?? null) ? (array)$page['items'] : [];
@@ -197,4 +197,3 @@ final class SystemJobsQueue
         return $value <= $nowSql;
     }
 }
-
